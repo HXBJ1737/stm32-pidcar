@@ -1,0 +1,50 @@
+/*-------------------------------------------------
+  测试陀螺仪MPU6050模块
+  将陀螺仪SDA针脚接单片机A4，SCL针脚接单片机A5
+  陀螺仪测试无误后设置补偿值
+  -------------------------------------------------
+*/
+
+/*-------加载各种库文件-------*/
+#include <Wire.h>          //I2C通信库，单片机与陀螺仪通信
+#include <MPU6050_tockn.h> //陀螺仪库，获取陀螺仪相关参数
+
+/*-------设置Arduino引脚号-------*/
+// #define SDA_Pin            A4                             //定义陀螺仪SDA针脚库默认
+// #define SCL_Pin            A5                             //定义陀螺仪SCL针脚库默认
+
+/*-------实例化陀螺仪模块-------*/
+MPU6050 Mpu6050(Wire); // 初始化Mpu6050对象
+
+/*-------定义陀螺仪初始化函数-------*/
+void MPU6050_begin()
+{
+    Wire.begin();
+    Mpu6050.begin();
+    Mpu6050.calcGyroOffsets(true); // 测试陀螺仪补偿值，耗时3秒
+    // Mpu6050.setGyroOffsets(-2.82,1.29, -0.59);          //后期可直接设置不用每次都测试
+}
+
+void setup()
+{
+    Serial.begin(9600); // 打开串行通信，等待端口打开
+    MPU6050_begin();    // 陀螺仪初始化
+    while (!Serial)
+    {
+        ;
+    }
+    Serial.println();
+    Serial.println("I'm Ready");
+}
+
+void loop()
+{
+    Mpu6050.update(); // 陀螺仪刷新
+    Serial.print("accX : ");
+    Serial.println(Mpu6050.getAccX()); // 获取陀螺仪X轴的加速度
+    Serial.print("gyroX : ");
+    Serial.println(Mpu6050.getGyroX()); // 获取陀螺仪X轴的角速度
+    Serial.print("angleX : ");
+    Serial.println(Mpu6050.getAngleX()); // 获取陀螺仪X轴的角度
+    delay(100);
+}
